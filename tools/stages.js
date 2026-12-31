@@ -1,0 +1,6 @@
+// 여행 단계의 목표를 정하려고 실제로 겨뤄 본 통계. node tools/stages.js: [상대 단계, 상대 수, 손패] -> 이길 확률, 이겼을 때 내 차례 수와 점수, 한 번에 낸 최다 장수
+const{deck,rnd}=require('../test/rules.js');const val=t=>t>=104?30:t%13+1;
+for(const[lv,n,h]of[[1,1,10],[1,2,10],[2,1,10],[2,2,14],[3,1,14],[3,2,14],[3,3,14],[4,1,14],[4,2,14],[4,3,14],[5,1,14],[5,3,14]]){let W=0,T=[],P=[],M=[],N=0,F=0;const t0=Date.now();while(Date.now()-t0<8000){N++;
+  const d=deck(),a=[4,...Array(n).fill(lv)],S=a.map(l=>({l,r:d.splice(0,h),o:false,c:0,m:0}));let tb=[],ps=0,t=rnd()*a.length|0,w=-1,f=-1;for(let i=0;i<500;i++,t=(t+1)%a.length){const p=S[t];p.c++;const m=think(tb,p.r,p.o,p.l,S.filter(x=>x!=p).map(x=>x.r.length),rnd);if(m){if(f<0)f=t;p.m=Math.max(p.m,m.used.length);tb=m.table;p.r=p.r.filter(x=>!m.used.includes(x));p.o=true;ps=0;if(!p.r.length){w=t;break}}else if(d.length){p.r.push(d.pop());ps=0}else if(++ps>=a.length)break}
+  const L=S.map(p=>p.r.reduce((x,y)=>x+val(y),0));if(w<0)w=L.indexOf(Math.min(...L));if(!f)F++;M.push(S[0].m);if(!w){W++;T.push(S[0].c);P.push(L.reduce((x,y)=>x+y-L[0],0))}}
+ const q=(a,p)=>a.sort((x,y)=>x-y)[a.length*p|0];console.log(`단계${lv} ${n}명 ${h}장: 승 ${(100*W/N).toFixed()}% 차례 ${q(T,.3)}/${q(T,.5)}/${q(T,.7)} 점수 ${q(P,.4)}/${q(P,.6)} 최다 ${q(M,.4)}/${q(M,.6)}/${q(M,.8)} 먼저등록 ${(100*F/N).toFixed()}% (${N}판)`)}
